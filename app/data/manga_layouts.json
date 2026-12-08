@@ -1,0 +1,1282 @@
+{
+  "comic_4panel": {
+    "layout_id": "comic_4panel",
+    "label": "1+2+1 Focal 4-Panel Grid",
+    "canvas": "1+2+1 comic grid",
+    "width": 896,
+    "height": 1152,
+    "bbox_coord_space": "abs_centralized",
+    "bbox_format": "yxyx",
+    "two_stage_facedetailer": false,
+    "panels": [
+      {
+        "index": 1,
+        "role": "Panel 1 top wide establishing shot",
+        "bbox_abs_centralized_yxyx": [
+          -552,
+          -424,
+          -196,
+          424
+        ],
+        "text_bbox_abs_centralized_yxyx": [
+          -532,
+          110,
+          -422,
+          400
+        ],
+        "bbox_normalized_0_1000_yxyx": [
+          21,
+          27,
+          330,
+          973
+        ],
+        "text_bbox_normalized_0_1000_yxyx": [
+          38,
+          623,
+          134,
+          946
+        ]
+      },
+      {
+        "index": 2,
+        "role": "Panel 2 middle-right close-up reaction shot",
+        "bbox_abs_centralized_yxyx": [
+          -176,
+          7,
+          176,
+          424
+        ],
+        "text_bbox_abs_centralized_yxyx": [
+          -158,
+          135,
+          -64,
+          404
+        ],
+        "bbox_normalized_0_1000_yxyx": [
+          347,
+          508,
+          653,
+          973
+        ],
+        "text_bbox_normalized_0_1000_yxyx": [
+          363,
+          651,
+          444,
+          951
+        ]
+      },
+      {
+        "index": 3,
+        "role": "Panel 3 middle-left dynamic action shot",
+        "bbox_abs_centralized_yxyx": [
+          -176,
+          -424,
+          176,
+          -7
+        ],
+        "text_bbox_abs_centralized_yxyx": [
+          -140,
+          -392,
+          -30,
+          -42
+        ],
+        "bbox_normalized_0_1000_yxyx": [
+          347,
+          27,
+          653,
+          492
+        ],
+        "text_bbox_normalized_0_1000_yxyx": [
+          378,
+          62,
+          474,
+          453
+        ]
+      },
+      {
+        "index": 4,
+        "role": "Panel 4 bottom wide payoff shot",
+        "bbox_abs_centralized_yxyx": [
+          196,
+          -424,
+          552,
+          424
+        ],
+        "text_bbox_abs_centralized_yxyx": [
+          216,
+          -400,
+          324,
+          -110
+        ],
+        "bbox_normalized_0_1000_yxyx": [
+          670,
+          27,
+          979,
+          973
+        ],
+        "text_bbox_normalized_0_1000_yxyx": [
+          688,
+          54,
+          781,
+          377
+        ]
+      }
+    ]
+  },
+  "yonkoma_strip": {
+    "layout_id": "yonkoma_strip",
+    "label": "Yonkoma (4-Panel Vertical Strip)",
+    "canvas": "4-panel vertical yonkoma strip",
+    "width": 896,
+    "height": 1152,
+    "bbox_coord_space": "abs_centralized",
+    "bbox_format": "yxyx",
+    "two_stage_facedetailer": false,
+    "panels": [
+      {
+        "index": 1,
+        "role": "Panel 1 top (Ki) introduction establishing shot",
+        "bbox_abs_centralized_yxyx": [
+          -552,
+          -380,
+          -294,
+          380
+        ],
+        "text_bbox_abs_centralized_yxyx": [
+          -534,
+          80,
+          -430,
+          360
+        ],
+        "bbox_normalized_0_1000_yxyx": [
+          21,
+          76,
+          245,
+          924
+        ],
+        "text_bbox_normalized_0_1000_yxyx": [
+          36,
+          589,
+          127,
+          902
+        ]
+      },
+      {
+        "index": 2,
+        "role": "Panel 2 upper-middle (Sho) development beat",
+        "bbox_abs_centralized_yxyx": [
+          -270,
+          -380,
+          -12,
+          380
+        ],
+        "text_bbox_abs_centralized_yxyx": [
+          -252,
+          -360,
+          -148,
+          -80
+        ],
+        "bbox_normalized_0_1000_yxyx": [
+          266,
+          76,
+          490,
+          924
+        ],
+        "text_bbox_normalized_0_1000_yxyx": [
+          281,
+          98,
+          372,
+          411
+        ]
+      },
+      {
+        "index": 3,
+        "role": "Panel 3 lower-middle (Ten) comedic twist reaction shot",
+        "bbox_abs_centralized_yxyx": [
+          12,
+          -380,
+          270,
+          380
+        ],
+        "text_bbox_abs_centralized_yxyx": [
+          30,
+          80,
+          134,
+          360
+        ],
+        "bbox_normalized_0_1000_yxyx": [
+          510,
+          76,
+          734,
+          924
+        ],
+        "text_bbox_normalized_0_1000_yxyx": [
+          526,
+          589,
+          616,
+          902
+        ]
+      },
+      {
+        "index": 4,
+        "role": "Panel 4 bottom (Ketsu) punchline payoff shot",
+        "bbox_abs_centralized_yxyx": [
+          294,
+          -380,
+          552,
+          380
+        ],
+        "text_bbox_abs_centralized_yxyx": [
+          312,
+          -360,
+          416,
+          -80
+        ],
+        "bbox_normalized_0_1000_yxyx": [
+          755,
+          76,
+          979,
+          924
+        ],
+        "text_bbox_normalized_0_1000_yxyx": [
+          771,
+          98,
+          861,
+          411
+        ]
+      }
+    ]
+  },
+  "standard_5panel": {
+    "layout_id": "standard_5panel",
+    "label": "Three-Tier (San-dan) 5-Panel Grid",
+    "canvas": "2+1+2 three-tier comic grid",
+    "width": 896,
+    "height": 1152,
+    "bbox_coord_space": "abs_centralized",
+    "bbox_format": "yxyx",
+    "two_stage_facedetailer": false,
+    "panels": [
+      {
+        "index": 1,
+        "role": "Panel 1 top-right opening dialogue shot",
+        "bbox_abs_centralized_yxyx": [
+          -552,
+          7,
+          -200,
+          424
+        ],
+        "text_bbox_abs_centralized_yxyx": [
+          -534,
+          130,
+          -434,
+          404
+        ],
+        "bbox_normalized_0_1000_yxyx": [
+          21,
+          508,
+          326,
+          973
+        ],
+        "text_bbox_normalized_0_1000_yxyx": [
+          36,
+          645,
+          123,
+          951
+        ]
+      },
+      {
+        "index": 2,
+        "role": "Panel 2 top-left response medium shot",
+        "bbox_abs_centralized_yxyx": [
+          -552,
+          -424,
+          -200,
+          -7
+        ],
+        "text_bbox_abs_centralized_yxyx": [
+          -534,
+          -404,
+          -434,
+          -130
+        ],
+        "bbox_normalized_0_1000_yxyx": [
+          21,
+          27,
+          326,
+          492
+        ],
+        "text_bbox_normalized_0_1000_yxyx": [
+          36,
+          49,
+          123,
+          355
+        ]
+      },
+      {
+        "index": 3,
+        "role": "Panel 3 middle wide focal scene",
+        "bbox_abs_centralized_yxyx": [
+          -176,
+          -424,
+          176,
+          424
+        ],
+        "text_bbox_abs_centralized_yxyx": [
+          -156,
+          110,
+          -48,
+          400
+        ],
+        "bbox_normalized_0_1000_yxyx": [
+          347,
+          27,
+          653,
+          973
+        ],
+        "text_bbox_normalized_0_1000_yxyx": [
+          365,
+          623,
+          458,
+          946
+        ]
+      },
+      {
+        "index": 4,
+        "role": "Panel 4 bottom-right close-up reaction",
+        "bbox_abs_centralized_yxyx": [
+          200,
+          7,
+          552,
+          424
+        ],
+        "text_bbox_abs_centralized_yxyx": [
+          218,
+          130,
+          318,
+          404
+        ],
+        "bbox_normalized_0_1000_yxyx": [
+          674,
+          508,
+          979,
+          973
+        ],
+        "text_bbox_normalized_0_1000_yxyx": [
+          689,
+          645,
+          776,
+          951
+        ]
+      },
+      {
+        "index": 5,
+        "role": "Panel 5 bottom-left closing beat",
+        "bbox_abs_centralized_yxyx": [
+          200,
+          -424,
+          552,
+          -7
+        ],
+        "text_bbox_abs_centralized_yxyx": [
+          218,
+          -404,
+          318,
+          -130
+        ],
+        "bbox_normalized_0_1000_yxyx": [
+          674,
+          27,
+          979,
+          492
+        ],
+        "text_bbox_normalized_0_1000_yxyx": [
+          689,
+          49,
+          776,
+          355
+        ]
+      }
+    ]
+  },
+  "standard_6panel": {
+    "layout_id": "standard_6panel",
+    "label": "Three-Tier (San-dan) 6-Panel Grid",
+    "canvas": "2+2+2 three-tier comic grid",
+    "width": 896,
+    "height": 1152,
+    "bbox_coord_space": "abs_centralized",
+    "bbox_format": "yxyx",
+    "two_stage_facedetailer": false,
+    "panels": [
+      {
+        "index": 1,
+        "role": "Panel 1 top-right establishing dialogue shot",
+        "bbox_abs_centralized_yxyx": [
+          -552,
+          7,
+          -200,
+          424
+        ],
+        "text_bbox_abs_centralized_yxyx": [
+          -534,
+          130,
+          -434,
+          404
+        ],
+        "bbox_normalized_0_1000_yxyx": [
+          21,
+          508,
+          326,
+          973
+        ],
+        "text_bbox_normalized_0_1000_yxyx": [
+          36,
+          645,
+          123,
+          951
+        ]
+      },
+      {
+        "index": 2,
+        "role": "Panel 2 top-left counter dialogue shot",
+        "bbox_abs_centralized_yxyx": [
+          -552,
+          -424,
+          -200,
+          -7
+        ],
+        "text_bbox_abs_centralized_yxyx": [
+          -534,
+          -404,
+          -434,
+          -130
+        ],
+        "bbox_normalized_0_1000_yxyx": [
+          21,
+          27,
+          326,
+          492
+        ],
+        "text_bbox_normalized_0_1000_yxyx": [
+          36,
+          49,
+          123,
+          355
+        ]
+      },
+      {
+        "index": 3,
+        "role": "Panel 3 middle-right development shot",
+        "bbox_abs_centralized_yxyx": [
+          -176,
+          7,
+          176,
+          424
+        ],
+        "text_bbox_abs_centralized_yxyx": [
+          -158,
+          130,
+          -58,
+          404
+        ],
+        "bbox_normalized_0_1000_yxyx": [
+          347,
+          508,
+          653,
+          973
+        ],
+        "text_bbox_normalized_0_1000_yxyx": [
+          363,
+          645,
+          450,
+          951
+        ]
+      },
+      {
+        "index": 4,
+        "role": "Panel 4 middle-left close-up reaction shot",
+        "bbox_abs_centralized_yxyx": [
+          -176,
+          -424,
+          176,
+          -7
+        ],
+        "text_bbox_abs_centralized_yxyx": [
+          -158,
+          -404,
+          -58,
+          -130
+        ],
+        "bbox_normalized_0_1000_yxyx": [
+          347,
+          27,
+          653,
+          492
+        ],
+        "text_bbox_normalized_0_1000_yxyx": [
+          363,
+          49,
+          450,
+          355
+        ]
+      },
+      {
+        "index": 5,
+        "role": "Panel 5 bottom-right action or turn beat",
+        "bbox_abs_centralized_yxyx": [
+          200,
+          7,
+          552,
+          424
+        ],
+        "text_bbox_abs_centralized_yxyx": [
+          218,
+          130,
+          318,
+          404
+        ],
+        "bbox_normalized_0_1000_yxyx": [
+          674,
+          508,
+          979,
+          973
+        ],
+        "text_bbox_normalized_0_1000_yxyx": [
+          689,
+          645,
+          776,
+          951
+        ]
+      },
+      {
+        "index": 6,
+        "role": "Panel 6 bottom-left closing reaction shot",
+        "bbox_abs_centralized_yxyx": [
+          200,
+          -424,
+          552,
+          -7
+        ],
+        "text_bbox_abs_centralized_yxyx": [
+          218,
+          -404,
+          318,
+          -130
+        ],
+        "bbox_normalized_0_1000_yxyx": [
+          674,
+          27,
+          979,
+          492
+        ],
+        "text_bbox_normalized_0_1000_yxyx": [
+          689,
+          49,
+          776,
+          355
+        ]
+      }
+    ]
+  },
+  "payoff_bottom": {
+    "layout_id": "payoff_bottom",
+    "label": "Top-Heavy / Setup-to-Payoff (4 Panels)",
+    "canvas": "2+1+half-page payoff grid",
+    "width": 896,
+    "height": 1152,
+    "bbox_coord_space": "abs_centralized",
+    "bbox_format": "yxyx",
+    "two_stage_facedetailer": false,
+    "panels": [
+      {
+        "index": 1,
+        "role": "Panel 1 top-right compact setup shot",
+        "bbox_abs_centralized_yxyx": [
+          -552,
+          7,
+          -300,
+          424
+        ],
+        "text_bbox_abs_centralized_yxyx": [
+          -536,
+          130,
+          -444,
+          404
+        ],
+        "bbox_normalized_0_1000_yxyx": [
+          21,
+          508,
+          240,
+          973
+        ],
+        "text_bbox_normalized_0_1000_yxyx": [
+          35,
+          645,
+          115,
+          951
+        ]
+      },
+      {
+        "index": 2,
+        "role": "Panel 2 top-left compact reaction shot",
+        "bbox_abs_centralized_yxyx": [
+          -552,
+          -424,
+          -300,
+          -7
+        ],
+        "text_bbox_abs_centralized_yxyx": [
+          -536,
+          -404,
+          -444,
+          -130
+        ],
+        "bbox_normalized_0_1000_yxyx": [
+          21,
+          27,
+          240,
+          492
+        ],
+        "text_bbox_normalized_0_1000_yxyx": [
+          35,
+          49,
+          115,
+          355
+        ]
+      },
+      {
+        "index": 3,
+        "role": "Panel 3 middle wide escalating buildup shot",
+        "bbox_abs_centralized_yxyx": [
+          -276,
+          -424,
+          -24,
+          424
+        ],
+        "text_bbox_abs_centralized_yxyx": [
+          -258,
+          110,
+          -158,
+          400
+        ],
+        "bbox_normalized_0_1000_yxyx": [
+          260,
+          27,
+          479,
+          973
+        ],
+        "text_bbox_normalized_0_1000_yxyx": [
+          276,
+          623,
+          363,
+          946
+        ]
+      },
+      {
+        "index": 4,
+        "role": "Panel 4 bottom half-page dramatic payoff reveal",
+        "bbox_abs_centralized_yxyx": [
+          0,
+          -424,
+          552,
+          424
+        ],
+        "text_bbox_abs_centralized_yxyx": [
+          24,
+          -400,
+          140,
+          -90
+        ],
+        "bbox_normalized_0_1000_yxyx": [
+          500,
+          27,
+          979,
+          973
+        ],
+        "text_bbox_normalized_0_1000_yxyx": [
+          521,
+          54,
+          622,
+          400
+        ]
+      }
+    ]
+  },
+  "establishing_top": {
+    "layout_id": "establishing_top",
+    "label": "Anchor-First / Establishing (4 Panels)",
+    "canvas": "half-page+1+2 establishing grid",
+    "width": 896,
+    "height": 1152,
+    "bbox_coord_space": "abs_centralized",
+    "bbox_format": "yxyx",
+    "two_stage_facedetailer": false,
+    "panels": [
+      {
+        "index": 1,
+        "role": "Panel 1 top half-page wide establishing shot",
+        "bbox_abs_centralized_yxyx": [
+          -552,
+          -424,
+          0,
+          424
+        ],
+        "text_bbox_abs_centralized_yxyx": [
+          -528,
+          100,
+          -418,
+          400
+        ],
+        "bbox_normalized_0_1000_yxyx": [
+          21,
+          27,
+          500,
+          973
+        ],
+        "text_bbox_normalized_0_1000_yxyx": [
+          42,
+          612,
+          137,
+          946
+        ]
+      },
+      {
+        "index": 2,
+        "role": "Panel 2 middle wide character action shot",
+        "bbox_abs_centralized_yxyx": [
+          24,
+          -424,
+          276,
+          424
+        ],
+        "text_bbox_abs_centralized_yxyx": [
+          42,
+          -400,
+          142,
+          -100
+        ],
+        "bbox_normalized_0_1000_yxyx": [
+          521,
+          27,
+          740,
+          973
+        ],
+        "text_bbox_normalized_0_1000_yxyx": [
+          536,
+          54,
+          623,
+          388
+        ]
+      },
+      {
+        "index": 3,
+        "role": "Panel 3 bottom-right close-up dialogue shot",
+        "bbox_abs_centralized_yxyx": [
+          300,
+          7,
+          552,
+          424
+        ],
+        "text_bbox_abs_centralized_yxyx": [
+          316,
+          130,
+          408,
+          404
+        ],
+        "bbox_normalized_0_1000_yxyx": [
+          760,
+          508,
+          979,
+          973
+        ],
+        "text_bbox_normalized_0_1000_yxyx": [
+          774,
+          645,
+          854,
+          951
+        ]
+      },
+      {
+        "index": 4,
+        "role": "Panel 4 bottom-left detail or reaction shot",
+        "bbox_abs_centralized_yxyx": [
+          300,
+          -424,
+          552,
+          -7
+        ],
+        "text_bbox_abs_centralized_yxyx": [
+          316,
+          -404,
+          408,
+          -130
+        ],
+        "bbox_normalized_0_1000_yxyx": [
+          760,
+          27,
+          979,
+          492
+        ],
+        "text_bbox_normalized_0_1000_yxyx": [
+          774,
+          49,
+          854,
+          355
+        ]
+      }
+    ]
+  },
+  "action_diagonal": {
+    "layout_id": "action_diagonal",
+    "label": "Dynamic Diagonal Split (Naname-wari)",
+    "canvas": "diagonal naname-wari action grid",
+    "width": 896,
+    "height": 1152,
+    "bbox_coord_space": "abs_centralized",
+    "bbox_format": "yxyx",
+    "two_stage_facedetailer": false,
+    "panels": [
+      {
+        "index": 1,
+        "role": "Panel 1 top slanted action wind-up shot with angled bottom gutter",
+        "bbox_abs_centralized_yxyx": [
+          -552,
+          -424,
+          -180,
+          424
+        ],
+        "text_bbox_abs_centralized_yxyx": [
+          -530,
+          100,
+          -420,
+          400
+        ],
+        "bbox_normalized_0_1000_yxyx": [
+          21,
+          27,
+          344,
+          973
+        ],
+        "text_bbox_normalized_0_1000_yxyx": [
+          40,
+          612,
+          135,
+          946
+        ]
+      },
+      {
+        "index": 2,
+        "role": "Panel 2 upper-right diagonally sliced high-speed clash shot",
+        "bbox_abs_centralized_yxyx": [
+          -210,
+          -20,
+          190,
+          424
+        ],
+        "text_bbox_abs_centralized_yxyx": [
+          -165,
+          110,
+          -50,
+          412
+        ],
+        "bbox_normalized_0_1000_yxyx": [
+          318,
+          478,
+          665,
+          973
+        ],
+        "text_bbox_normalized_0_1000_yxyx": [
+          357,
+          623,
+          457,
+          960
+        ]
+      },
+      {
+        "index": 3,
+        "role": "Panel 3 lower-left diagonally sliced counter-strike impact",
+        "bbox_abs_centralized_yxyx": [
+          -150,
+          -424,
+          230,
+          20
+        ],
+        "text_bbox_abs_centralized_yxyx": [
+          -100,
+          -404,
+          20,
+          -10
+        ],
+        "bbox_normalized_0_1000_yxyx": [
+          370,
+          27,
+          700,
+          522
+        ],
+        "text_bbox_normalized_0_1000_yxyx": [
+          413,
+          49,
+          517,
+          489
+        ]
+      },
+      {
+        "index": 4,
+        "role": "Panel 4 bottom wide explosive aftermath shot with slanted top border",
+        "bbox_abs_centralized_yxyx": [
+          200,
+          -424,
+          552,
+          424
+        ],
+        "text_bbox_abs_centralized_yxyx": [
+          220,
+          -404,
+          336,
+          -90
+        ],
+        "bbox_normalized_0_1000_yxyx": [
+          674,
+          27,
+          979,
+          973
+        ],
+        "text_bbox_normalized_0_1000_yxyx": [
+          691,
+          49,
+          792,
+          400
+        ]
+      }
+    ]
+  },
+  "floating_inset": {
+    "layout_id": "floating_inset",
+    "label": "Inset / Floating Panels (Hamekomi)",
+    "canvas": "hamekomi floating inset layout",
+    "width": 896,
+    "height": 1152,
+    "bbox_coord_space": "abs_centralized",
+    "bbox_format": "yxyx",
+    "two_stage_facedetailer": false,
+    "panels": [
+      {
+        "index": 1,
+        "role": "Panel 1 full-page main background action scene",
+        "bbox_abs_centralized_yxyx": [
+          -552,
+          -424,
+          552,
+          424
+        ],
+        "text_bbox_abs_centralized_yxyx": [
+          -528,
+          -400,
+          -412,
+          -80
+        ],
+        "bbox_normalized_0_1000_yxyx": [
+          21,
+          27,
+          979,
+          973
+        ],
+        "text_bbox_normalized_0_1000_yxyx": [
+          42,
+          54,
+          142,
+          411
+        ]
+      },
+      {
+        "index": 2,
+        "role": "Panel 2 top-right overlapping white-bordered floating inset panel (tight eye or hand close-up)",
+        "bbox_abs_centralized_yxyx": [
+          -510,
+          60,
+          -210,
+          400
+        ],
+        "text_bbox_abs_centralized_yxyx": [
+          -240,
+          80,
+          -140,
+          412
+        ],
+        "bbox_normalized_0_1000_yxyx": [
+          57,
+          567,
+          318,
+          946
+        ],
+        "text_bbox_normalized_0_1000_yxyx": [
+          292,
+          589,
+          378,
+          960
+        ]
+      },
+      {
+        "index": 3,
+        "role": "Panel 3 bottom-left overlapping white-bordered floating inset panel (simultaneous close-up reaction)",
+        "bbox_abs_centralized_yxyx": [
+          210,
+          -400,
+          510,
+          -60
+        ],
+        "text_bbox_abs_centralized_yxyx": [
+          228,
+          -384,
+          326,
+          -80
+        ],
+        "bbox_normalized_0_1000_yxyx": [
+          682,
+          54,
+          943,
+          433
+        ],
+        "text_bbox_normalized_0_1000_yxyx": [
+          698,
+          71,
+          783,
+          411
+        ]
+      }
+    ]
+  },
+  "full_bleed": {
+    "layout_id": "full_bleed",
+    "label": "Full-Bleed Climax (Tachikiri)",
+    "canvas": "2+full-bleed tachikiri layout",
+    "width": 896,
+    "height": 1152,
+    "bbox_coord_space": "abs_centralized",
+    "bbox_format": "yxyx",
+    "two_stage_facedetailer": false,
+    "panels": [
+      {
+        "index": 1,
+        "role": "Panel 1 top-right framed setup shot",
+        "bbox_abs_centralized_yxyx": [
+          -552,
+          7,
+          -140,
+          424
+        ],
+        "text_bbox_abs_centralized_yxyx": [
+          -532,
+          120,
+          -428,
+          404
+        ],
+        "bbox_normalized_0_1000_yxyx": [
+          21,
+          508,
+          378,
+          973
+        ],
+        "text_bbox_normalized_0_1000_yxyx": [
+          38,
+          634,
+          128,
+          951
+        ]
+      },
+      {
+        "index": 2,
+        "role": "Panel 2 top-left framed tension reaction shot",
+        "bbox_abs_centralized_yxyx": [
+          -552,
+          -424,
+          -140,
+          -7
+        ],
+        "text_bbox_abs_centralized_yxyx": [
+          -532,
+          -404,
+          -428,
+          -120
+        ],
+        "bbox_normalized_0_1000_yxyx": [
+          21,
+          27,
+          378,
+          492
+        ],
+        "text_bbox_normalized_0_1000_yxyx": [
+          38,
+          49,
+          128,
+          366
+        ]
+      },
+      {
+        "index": 3,
+        "role": "Panel 3 bottom full-bleed climax illustration extending to left, right, and bottom page trim edges",
+        "bbox_abs_centralized_yxyx": [
+          -116,
+          -448,
+          576,
+          448
+        ],
+        "text_bbox_abs_centralized_yxyx": [
+          -130,
+          -340,
+          10,
+          340
+        ],
+        "bbox_normalized_0_1000_yxyx": [
+          399,
+          0,
+          1000,
+          1000
+        ],
+        "text_bbox_normalized_0_1000_yxyx": [
+          387,
+          121,
+          509,
+          879
+        ]
+      }
+    ]
+  },
+  "splash_page": {
+    "layout_id": "splash_page",
+    "label": "Splash Page (1-Panel Full Bleed)",
+    "canvas": "full-bleed 1-panel splash page",
+    "width": 896,
+    "height": 1152,
+    "bbox_coord_space": "abs_centralized",
+    "bbox_format": "yxyx",
+    "two_stage_facedetailer": false,
+    "panels": [
+      {
+        "index": 1,
+        "role": "Full-bleed single splash page illustration filling the entire canvas edge to edge",
+        "bbox_abs_centralized_yxyx": [
+          -576,
+          -448,
+          576,
+          448
+        ],
+        "text_bbox_abs_centralized_yxyx": [
+          -530,
+          80,
+          -400,
+          410
+        ],
+        "bbox_normalized_0_1000_yxyx": [
+          0,
+          0,
+          1000,
+          1000
+        ],
+        "text_bbox_normalized_0_1000_yxyx": [
+          40,
+          589,
+          153,
+          958
+        ]
+      }
+    ]
+  },
+  "two_page_spread": {
+    "layout_id": "two_page_spread",
+    "label": "Two-Page Spread (Mihiraki)",
+    "canvas": "widescreen mihiraki two-page spread",
+    "width": 1344,
+    "height": 768,
+    "bbox_coord_space": "abs_centralized",
+    "bbox_format": "yxyx",
+    "two_stage_facedetailer": false,
+    "panels": [
+      {
+        "index": 1,
+        "role": "Panoramic full-bleed two-page spread composition filling the wide horizontal canvas edge to edge",
+        "bbox_abs_centralized_yxyx": [
+          -384,
+          -672,
+          384,
+          672
+        ],
+        "text_bbox_abs_centralized_yxyx": [
+          -348,
+          220,
+          -230,
+          628
+        ],
+        "bbox_normalized_0_1000_yxyx": [
+          0,
+          0,
+          1000,
+          1000
+        ],
+        "text_bbox_normalized_0_1000_yxyx": [
+          47,
+          664,
+          201,
+          967
+        ]
+      },
+      {
+        "index": 2,
+        "role": "Top-right floating white-bordered inset close-up panel over the spread",
+        "bbox_abs_centralized_yxyx": [
+          -350,
+          260,
+          -90,
+          640
+        ],
+        "text_bbox_abs_centralized_yxyx": [
+          -110,
+          270,
+          -15,
+          630
+        ],
+        "bbox_normalized_0_1000_yxyx": [
+          44,
+          693,
+          383,
+          976
+        ],
+        "text_bbox_normalized_0_1000_yxyx": [
+          357,
+          701,
+          480,
+          969
+        ]
+      },
+      {
+        "index": 3,
+        "role": "Bottom-left floating white-bordered inset reaction panel over the spread",
+        "bbox_abs_centralized_yxyx": [
+          90,
+          -640,
+          350,
+          -260
+        ],
+        "text_bbox_abs_centralized_yxyx": [
+          240,
+          -624,
+          336,
+          -280
+        ],
+        "bbox_normalized_0_1000_yxyx": [
+          617,
+          24,
+          956,
+          307
+        ],
+        "text_bbox_normalized_0_1000_yxyx": [
+          812,
+          36,
+          938,
+          292
+        ]
+      }
+    ]
+  }
+}

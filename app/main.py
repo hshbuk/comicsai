@@ -23,6 +23,7 @@ from .service import (
     start_generation,
 )
 from .comfyui_client import diagnose_workflow, validate_workflow
+from .manga_layouts import list_layouts
 from .reader_api import router as reader_router
 
 app = FastAPI(title="Comics AI", version="0.1.0")
@@ -44,6 +45,11 @@ async def health():
 @app.get("/api/workflows")
 async def workflows():
     return {"workflows": list_workflows()}
+
+
+@app.get("/api/layouts")
+async def layouts():
+    return {"layouts": list_layouts()}
 
 
 @app.get("/api/workflows/{name}/validate")
@@ -126,9 +132,9 @@ async def save_project(project_id: str, plan: BookPlan):
 
 
 @app.get("/api/projects/{project_id}/export")
-async def export(project_id: str, format: str = "zip"):
+async def export(project_id: str, format: str = "zip", layout: str | None = None):
     try:
-        path, media_type = export_project(project_id, format)
+        path, media_type = export_project(project_id, format, layout=layout)
         return FileResponse(path, media_type=media_type, filename=path.name)
     except FileNotFoundError:
         raise HTTPException(404, "Project not found")

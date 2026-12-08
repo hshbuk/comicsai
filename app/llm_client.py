@@ -32,16 +32,17 @@ def _matches_language(text: str, request: PlanRequest) -> bool:
 
 def _normalize_asset(asset: ReferenceAsset) -> ReferenceAsset:
     """Create a clean, reusable identity/location reference in English for SDXL."""
-    visual_desc = asset.prompt.strip() or asset.description.strip()
+    visual_desc = re.sub(r"[\u0590-\u05ff]+", "", (asset.canonical_prompt or asset.prompt or asset.description)).strip(" ,;")
+    asset.canonical_prompt = visual_desc or "distinctive recurring story subject"
     if asset.kind == "character":
         asset.prompt = (
-            f"full-body standing character design of {visual_desc}, three-quarter view, "
+            f"full-body standing character design of {asset.canonical_prompt}, three-quarter view, "
             "neutral pose, plain white background, clear outfit details, consistent face and hair, "
             "no text, no border, no collage"
         )
     else:
         asset.prompt = (
-            f"wide architectural establishing shot of {visual_desc}, empty location, no people, "
+            f"wide architectural establishing shot of {asset.canonical_prompt}, empty location, no people, "
             "clear landmarks and lighting, consistent environment design, "
             "no text, no border, no collage"
         )
@@ -245,7 +246,7 @@ Rules:
 1. Return EXACTLY {request.panels_per_page} panels numbered 1 to {request.panels_per_page}.
 2. Panel 1 must connect smoothly from what happened in the previous chapter; the final panel must lead naturally toward the next chapter.
 3. Every panel MUST show a DIFFERENT concrete action (no static portraits).
-4. `prompt` MUST be in ENGLISH ONLY (no Hebrew), putting the main subject and action in the first 25 words.
+4. `prompt` MUST be in ENGLISH ONLY (no Hebrew), putting the main subject and action in the first 25 words, and explicitly restating consistent outfit, hair, props, and location lighting in every panel.
 5. `description`, `dialogue`, and `narration` MUST be in {lang} only."""
 
     user_msg = (

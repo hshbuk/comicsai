@@ -10,7 +10,7 @@ A local web application for generating AI comics: an **LLM** plans chapters, pan
 - **Project & Global Asset Bank**: Generates character and location reference images saved both per-project and in a shared global registry (`outputs/global_assets/`) for cross-comic reuse.
 - **Single-Panel Regeneration**: Edit the story plan before or after generation and regenerate individual panels or views on demand.
 - **Clean Text Compositing**: Adds a top narration strip and bottom dialogue bands outside the illustration with automatic RTL handling via `python-bidi`.
-- **Multi-Format Export**: `CBZ` (with `ComicInfo.xml` and sequential `0001.png` numbering), `ZIP`, `JSON`, and `Markdown`.
+- **Multi-Format Export & 11 Manga Layouts**: `CBZ` (Webtoon panel-per-page or multi-panel framed manga pages using 11 built-in layouts + `ComicInfo.xml`), `ZIP`, `JSON`, and `Markdown`, plus optional **MOSS-Image-5B** single-shot page workflow (`workflows/moss5b_manga_page_api.json`).
 - **Home-Network Reader Server**: Built-in **LANraragi API** and **OPDS 1.2** catalog for Tachiyomi / Mihon / Aniyomi.
 
 ## Quick Start

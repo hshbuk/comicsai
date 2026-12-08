@@ -131,6 +131,11 @@ pre{white-space:pre-wrap;overflow:auto;background:var(--bg);padding:14px;border-
 <!-- Tab 4: Export -->
 <div id="export" class="tab"><section>
   <h2>ייצוא קומיקס</h2>
+  <label for="mangaLayout">עימוד דפים לייצוא CBZ (מנגה / Webtoon)</label>
+  <select id="mangaLayout" style="max-width:420px">
+    <option value="none">רגיל — פאנל לעמוד (Webtoon)</option>
+    <option value="auto">אוטומטי — הרכבת דף מנגה (4–6 פאנלים)</option>
+  </select>
   <div id="exportButtons"><small>צור או טען פרויקט כדי להוריד.</small></div>
   <h3 style="margin-top:20px">תכנון JSON (LTR קריא)</h3>
   <pre id="jsonPreview" dir="ltr">אין נתונים</pre>
@@ -146,6 +151,15 @@ document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{
   $(b.dataset.tab).classList.add('active');
   if(b.dataset.tab==='assetBank') loadGlobalAssets();
 });
+
+async function loadLayouts(){
+  try{
+    const r=await fetch('/api/layouts');
+    const d=await r.json();
+    const opts=d.layouts.map(l=>`<option value="${l.layout_id}">${l.label} (${l.panel_count} פאנלים, ${l.width}x${l.height})</option>`).join('');
+    $('mangaLayout').innerHTML='<option value="none">רגיל — פאנל לעמוד (Webtoon)</option><option value="auto">אוטומטי — הרכבת דף מנגה (4–6 פאנלים)</option>'+opts;
+  }catch(_){}
+}
 
 async function loadWorkflows(){
   const r=await fetch('/api/workflows');
@@ -303,10 +317,17 @@ function renderAssets(assets=[]){
   `).join('');
 }
 
+function exportCbz(){
+  if(!currentProject) return;
+  const layout=$('mangaLayout')?$('mangaLayout').value:'none';
+  const q=layout&&layout!=='none'?`&layout=${encodeURIComponent(layout)}`:'';
+  location.href=`/api/projects/${currentProject}/export?format=cbz${q}`;
+}
+
 function setExports(){
   if(!currentProject) return;
   $('exportButtons').innerHTML=`
-    <button onclick="location.href='/api/projects/${currentProject}/export?format=cbz'">ייצוא CBZ לקומיקס</button>
+    <button onclick="exportCbz()">ייצוא CBZ לקומיקס</button>
     <button class="secondary" onclick="location.href='/api/projects/${currentProject}/export?format=zip'">ZIP מלא</button>
     <button class="secondary" onclick="location.href='/api/projects/${currentProject}/export?format=json'">JSON</button>
     <button class="secondary" onclick="location.href='/api/projects/${currentProject}/export?format=markdown'">תסריט Markdown</button>
@@ -425,6 +446,7 @@ $('refreshAssets').onclick=()=>loadGlobalAssets();
 
 async function init(){
   await loadWorkflows();
+  await loadLayouts();
   await loadProjects();
   await loadGlobalAssets();
 }

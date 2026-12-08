@@ -8,6 +8,7 @@ from pathlib import Path
 from .comfyui_client import generate_image, release_comfy_memory
 from .config import GLOBAL_ASSETS_DIR, OUTPUT_DIR, WORKFLOW_DIR
 from .llm_client import create_plan
+from .manga_layouts import build_moss5b_prompt_json, compose_manga_page, list_layouts, select_layout
 from .models import GenerateRequest, GenerateResponse, ImportAssetRequest, RegeneratePanelRequest
 from .text_overlay import compose_panel
 
@@ -84,6 +85,35 @@ def _persist_project(project_id: str, request: GenerateRequest, plan, images: li
     (project_dir / "project.json").write_text(json.dumps(data, ensure_ascii=False, indent=2), encoding="utf-8")
 
 
+def _canonical_asset_text(asset) -> str:
+    """Return clean canonical English visual description without character-sheet framing."""
+    raw = (getattr(asset, "canonical_prompt", "") or "").strip()
+    if not raw:
+        raw = getattr(asset, "prompt", "") or ""
+        raw = re.sub(r"^(full-body standing character design of|wide architectural establishing shot of)\s*", "", raw, flags=re.IGNORECASE)
+        raw = re.sub(r",?\s*(three-quarter view|neutral pose|plain white background|empty location|no people|no text|no border|no collage).*$", "", raw, flags=re.IGNORECASE)
+    return re.sub(r"[\u0590-\u05ff]+", "", raw).strip(" ,;")
+
+
+def _canonical_context(plan, panel=None) -> str:
+    """Build full canonical character and location continuity context for a panel."""
+    text = " ".join([getattr(panel, "description", ""), getattr(panel, "prompt", "")]).lower() if panel else ""
+    assets = getattr(plan, "assets", []) or []
+    matched = [
+        a for a in assets
+        if (getattr(a, "name", "").lower() in text)
+        or any(w in text for w in re.findall(r"[a-z]{4,}", _canonical_asset_text(a).lower())[:5])
+    ]
+    chars = [a for a in matched if getattr(a, "kind", "") == "character"] or [a for a in assets if getattr(a, "kind", "") == "character"][:2]
+    locs = [a for a in matched if getattr(a, "kind", "") == "location"] or [a for a in assets if getattr(a, "kind", "") == "location"][:1]
+    parts = [_canonical_asset_text(a) for a in (chars + locs) if _canonical_asset_text(a)]
+    return "; ".join(parts)
+
+
+def _is_moss5b_workflow(workflow: dict) -> bool:
+    return any(isinstance(node, dict) and node.get("class_type") == "MOSSImageUNETLoader" for node in workflow.values())
+
+
 def _reference_bytes(plan, panel=None) -> bytes | None:
     """Select the most relevant generated asset (matching English prompt terms or primary character)."""
     text = " ".join([getattr(panel, "description", ""), getattr(panel, "prompt", "")]).lower() if panel else ""
@@ -139,6 +169,7 @@ async def _run_job(job_id: str, request: GenerateRequest, plan, project_id: str)
     try:
         workflow = load_workflow(request.workflow)
         ensure_panel_workflow(workflow)
+        is_moss5b = _is_moss5b_workflow(workflow)
         uses_reference = "__REFERENCE_IMAGE__" in json.dumps(workflow)
         asset_workflow = _compact_workflow(load_workflow("single_panel_sdxl_api.json")) if uses_reference else workflow
         if uses_reference:
@@ -147,40 +178,75 @@ async def _run_job(job_id: str, request: GenerateRequest, plan, project_id: str)
         assets_dir = OUTPUT_DIR / project_id / "assets"
         (assets_dir / "characters").mkdir(parents=True, exist_ok=True)
         (assets_dir / "locations").mkdir(parents=True, exist_ok=True)
-        for asset_index, asset in enumerate(plan.assets, start=1):
-            asset_prompt = f"{_color_direction(request.color_mode)}; {_safe_visual_style(request.style)}, {asset.prompt}; this is a reusable continuity asset for the following story: {request.brief}; preserve identity and recurring visual facts, but do not invent unrelated characters or scenery; no speech bubbles, no text, no borders, no page layout, no collage"
-            asset_image = await generate_image(asset_workflow, asset_prompt, "text, letters, glyphs, fake writing, words, speech bubble, comic page, border, watermark, logo, blurry, gibberish", 900000 + asset_index)
-            asset_filename = f"{_project_slug(asset.name)}.png"
-            asset_path = assets_dir / ("characters" if asset.kind == "character" else "locations") / asset_filename
-            asset_path.write_bytes(asset_image)
-            asset.image = f"/outputs/{project_id}/assets/{'characters' if asset.kind == 'character' else 'locations'}/{asset_filename}"
-            
-            # Save to global assets library for cross-comic reuse
-            global_cat_dir = GLOBAL_ASSETS_DIR / ("characters" if asset.kind == "character" else "locations")
-            global_cat_dir.mkdir(parents=True, exist_ok=True)
-            (global_cat_dir / asset_filename).write_bytes(asset_image)
-            _save_asset_metadata(asset, project_id)
+        if not is_moss5b:
+            for asset_index, asset in enumerate(plan.assets, start=1):
+                asset_prompt = f"{_color_direction(request.color_mode)}; {_safe_visual_style(request.style)}, {asset.prompt}; this is a reusable continuity asset for the following story: {request.brief}; preserve identity and recurring visual facts, but do not invent unrelated characters or scenery; no speech bubbles, no text, no borders, no page layout, no collage"
+                asset_image = await generate_image(asset_workflow, asset_prompt, "text, letters, glyphs, fake writing, words, speech bubble, comic page, border, watermark, logo, blurry, gibberish", 900000 + asset_index)
+                asset_filename = f"{_project_slug(asset.name)}.png"
+                asset_path = assets_dir / ("characters" if asset.kind == "character" else "locations") / asset_filename
+                asset_path.write_bytes(asset_image)
+                asset.image = f"/outputs/{project_id}/assets/{'characters' if asset.kind == 'character' else 'locations'}/{asset_filename}"
+                
+                # Save to global assets library for cross-comic reuse
+                global_cat_dir = GLOBAL_ASSETS_DIR / ("characters" if asset.kind == "character" else "locations")
+                global_cat_dir.mkdir(parents=True, exist_ok=True)
+                (global_cat_dir / asset_filename).write_bytes(asset_image)
+                _save_asset_metadata(asset, project_id)
 
-            job["assets"].append(asset.model_dump())
-            job["plan"] = plan.model_dump()
-            job["completed"] += 1
-            job["current"] = {"phase": "asset", "asset": asset.name, "image": asset.image}
-            _persist_project(project_id, request, plan, job["images"], "running")
+                job["assets"].append(asset.model_dump())
+                job["plan"] = plan.model_dump()
+                job["completed"] += 1
+                job["current"] = {"phase": "asset", "asset": asset.name, "image": asset.image}
+                _persist_project(project_id, request, plan, job["images"], "running")
         if uses_reference:
             await release_comfy_memory()
         for page in plan.pages:
+            if is_moss5b:
+                index += 1
+                seed = request.seed if request.seed is not None else 1000 + index
+                enriched_panels = []
+                for p in page.panels:
+                    canon = _canonical_context(plan, p)
+                    clean_action = re.sub(r"[\u0590-\u05ff]+", "", p.prompt).strip(" ,;")
+                    enriched_panels.append({
+                        "prompt": f"{clean_action}, {canon}" if canon else clean_action,
+                        "description": p.description,
+                        "dialogue": p.dialogue,
+                        "narration": p.narration,
+                    })
+                moss_prompt, layout_spec = build_moss5b_prompt_json(
+                    plan.title,
+                    enriched_panels,
+                    layout_id=getattr(request, "layout_id", "auto"),
+                    style_hint=f"{_safe_visual_style(request.style)}, {_color_direction(request.color_mode)}",
+                )
+                moss_negative = "misspelled text, gibberish text, mojibake, cropped speech bubble, blurry, low quality, deformed hands"
+                content = await generate_image(
+                    workflow,
+                    moss_prompt,
+                    moss_negative,
+                    seed,
+                    width=int(layout_spec["width"]),
+                    height=int(layout_spec["height"]),
+                )
+                filename = f"page-{page.number:03d}-manga.png"
+                (OUTPUT_DIR / project_id / filename).write_bytes(content)
+                image_url = f"/outputs/{project_id}/{filename}"
+                job["images"].append(image_url)
+                job["completed"] += len(page.panels)
+                job["current"] = {"phase": "panel", "page": page.number, "panel": 1, "view": 1, "image": image_url}
+                _persist_project(project_id, request, plan, job["images"], "running")
+                continue
+
             for panel in page.panels:
                 views = panel.scene_views or [panel.prompt]
                 for view_index, view in enumerate(views, start=1):
                     index += 1
                     seed = request.seed if request.seed is not None else (panel.seed + view_index - 1 if panel.seed is not None else 1000 + index)
                     clean_action = re.sub(r"[\u0590-\u05ff]+", "", view).strip(" ,;")
-                    char_visuals = ", ".join(
-                        re.sub(r"[\u0590-\u05ff]+", "", a.prompt).split(",")[0].strip()
-                        for a in plan.assets if a.kind == "character"
-                    )
+                    canon_visuals = _canonical_context(plan, panel)
                     prompt = (
-                        f"{clean_action}, {char_visuals}, "
+                        f"{clean_action}, {canon_visuals}, "
                         f"{_safe_visual_style(request.style)}, {_color_direction(request.color_mode)}, "
                         "single comic panel, dynamic sequential storytelling, no text, no speech bubbles"
                     )
@@ -217,7 +283,9 @@ async def start_generation(request: GenerateRequest) -> dict:
     project_id = f"{datetime.now().strftime('%Y%m%d-%H%M%S')}-{_project_slug(first_prompt)}-{uuid.uuid4().hex[:6]}"
     (OUTPUT_DIR / project_id).mkdir(parents=True, exist_ok=True)
     job_id = uuid.uuid4().hex
-    total = len(plan.assets) + sum(len(panel.scene_views or [panel.prompt]) for page in plan.pages for panel in page.panels)
+    workflow_obj = load_workflow(request.workflow)
+    is_moss5b_req = _is_moss5b_workflow(workflow_obj)
+    total = (0 if is_moss5b_req else len(plan.assets)) + sum(len(panel.scene_views or [panel.prompt]) for page in plan.pages for panel in page.panels)
     JOBS[job_id] = {"job_id": job_id, "project_id": project_id, "status": "running", "total": total, "completed": 0, "images": [], "assets": [], "current": None, "plan": plan.model_dump(), "error": None}
     _persist_project(project_id, request, plan, [], "running")
     asyncio.create_task(_run_job(job_id, request, plan, project_id))
@@ -260,7 +328,7 @@ def save_project_plan(project_id: str, plan) -> dict:
     return data
 
 
-def export_project(project_id: str, kind: str) -> tuple[Path, str]:
+def export_project(project_id: str, kind: str, layout: str | None = None) -> tuple[Path, str]:
     project_dir = (OUTPUT_DIR / Path(project_id).name).resolve()
     if project_dir.parent != OUTPUT_DIR.resolve() or not project_dir.exists():
         raise FileNotFoundError(project_id)
@@ -274,17 +342,31 @@ def export_project(project_id: str, kind: str) -> tuple[Path, str]:
             raise ValueError("Project has no generated pages to export")
         import zipfile
         import xml.etree.ElementTree as ET
-        target = project_dir / f"{_project_slug(data.get('plan', {}).get('title', project_dir.name))}.cbz"
+        use_manga_layout = bool(layout and layout not in {"none", "webtoon"})
+        suffix_tag = f"-{layout}" if use_manga_layout else ""
+        target = project_dir / f"{_project_slug(data.get('plan', {}).get('title', project_dir.name))}{suffix_tag}.cbz"
+
+        cbz_entries: list[tuple[str, bytes]] = []
+        if use_manga_layout:
+            spec = select_layout(min(6, len(image_paths)), layout)
+            per_page = max(1, len(spec["panels"]))
+            for page_idx in range(0, len(image_paths), per_page):
+                chunk = [p.read_bytes() for p in image_paths[page_idx:page_idx + per_page]]
+                composed = compose_manga_page(chunk, layout_id=spec["layout_id"])
+                cbz_entries.append((f"{len(cbz_entries) + 1:04d}.png", composed))
+        else:
+            for index, image_path in enumerate(image_paths, start=1):
+                cbz_entries.append((f"{index:04d}{image_path.suffix.lower()}", image_path.read_bytes()))
+
         root = ET.Element("ComicInfo")
         ET.SubElement(root, "Title").text = str(data.get("plan", {}).get("title", project_dir.name))
         ET.SubElement(root, "Summary").text = str(data.get("request", {}).get("brief", ""))
         ET.SubElement(root, "Year").text = datetime.now().strftime("%Y")
-        ET.SubElement(root, "PageCount").text = str(len(image_paths))
+        ET.SubElement(root, "PageCount").text = str(len(cbz_entries))
         metadata = ET.tostring(root, encoding="utf-8", xml_declaration=True)
         with zipfile.ZipFile(target, "w", compression=zipfile.ZIP_DEFLATED) as archive:
-            for index, image_path in enumerate(image_paths, start=1):
-                suffix = image_path.suffix.lower()
-                archive.write(image_path, f"{index:04d}{suffix}")
+            for arc_name, raw_bytes in cbz_entries:
+                archive.writestr(arc_name, raw_bytes)
             archive.writestr("ComicInfo.xml", metadata)
         return target, "application/vnd.comicbook+zip"
     if kind == "markdown":
@@ -384,17 +466,25 @@ async def regenerate_single_panel(req: RegeneratePanelRequest) -> dict:
     view = req.prompt or views[view_idx - 1]
 
     clean_action = re.sub(r"[\u0590-\u05ff]+", "", view).strip(" ,;")
-    char_visuals = ", ".join(
-        re.sub(r"[\u0590-\u05ff]+", "", a.get("prompt", "")).split(",")[0].strip()
-        for a in plan.get("assets", []) if a.get("kind") == "character"
-    )
-    
+
+    class DummyPanel:
+        description = target_panel.get("description", "")
+        prompt = target_panel.get("prompt", "")
+
+    class DummyPlan:
+        assets = []
+
+    from .models import ReferenceAsset
+    dummy_plan = DummyPlan()
+    dummy_plan.assets = [ReferenceAsset(**a) for a in plan.get("assets", [])]
+    canon_visuals = _canonical_context(dummy_plan, DummyPanel())
+
     req_data = project.get("request", {})
     color_mode = req_data.get("color_mode", "color")
     style = req_data.get("style", "comic book illustration")
-    
+
     prompt = (
-        f"{clean_action}, {char_visuals}, "
+        f"{clean_action}, {canon_visuals}, "
         f"{_safe_visual_style(style)}, {_color_direction(color_mode)}, "
         "single comic panel, dynamic sequential storytelling, no text, no speech bubbles"
     )
@@ -402,19 +492,6 @@ async def regenerate_single_panel(req: RegeneratePanelRequest) -> dict:
     neg = f"{target_panel.get('negative_prompt', '')}, text, letters, glyphs, fake writing, words, captions, labels, logos, watermark, gibberish, speech bubbles, dialogue balloons, comic page, multi-panel, collage, grid, panel borders, white margins, layout, split face, duplicated face, double face, side-by-side face, triptych, multiple views, composite image, chibi, toy-like, plastic, 3d render, flat vector, childish cartoon, painterly blur, out of focus, abstract art, unrelated portrait{portrait_negative}"
 
     seed = req.seed if req.seed is not None else (int(datetime.now().timestamp() * 1000) % 10000000)
-    
-    # Mock panel object for _reference_bytes
-    class DummyPanel:
-        description = target_panel.get("description", "")
-        prompt = target_panel.get("prompt", "")
-    
-    class DummyPlan:
-        assets = []
-    
-    from .models import ReferenceAsset
-    dummy_plan = DummyPlan()
-    dummy_plan.assets = [ReferenceAsset(**a) for a in plan.get("assets", [])]
-    
     ref_bytes = _reference_bytes(dummy_plan, DummyPanel())
 
     if uses_reference:

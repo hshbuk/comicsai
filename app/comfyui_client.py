@@ -10,15 +10,32 @@ import httpx
 from .config import COMFYUI_BASE_URL, COMFYUI_TIMEOUT_SECONDS
 
 
-def _replace(value: Any, prompt: str, negative: str, seed: int, reference_image: str | None = None) -> Any:
+def _replace(
+    value: Any,
+    prompt: str,
+    negative: str,
+    seed: int,
+    reference_image: str | None = None,
+    width: int | None = None,
+    height: int | None = None,
+) -> Any:
     if isinstance(value, dict):
-        return {k: _replace(v, prompt, negative, seed, reference_image) for k, v in value.items()}
+        return {k: _replace(v, prompt, negative, seed, reference_image, width, height) for k, v in value.items()}
     if isinstance(value, list):
-        return [_replace(v, prompt, negative, seed, reference_image) for v in value]
+        return [_replace(v, prompt, negative, seed, reference_image, width, height) for v in value]
     if isinstance(value, str):
         if value == "__SEED__":
             return seed
-        return value.replace("__PROMPT__", prompt).replace("__NEGATIVE_PROMPT__", negative).replace("__SEED__", str(seed)).replace("__REFERENCE_IMAGE__", reference_image or value)
+        if value == "__WIDTH__" and width is not None:
+            return width
+        if value == "__HEIGHT__" and height is not None:
+            return height
+        out = value.replace("__PROMPT__", prompt).replace("__NEGATIVE_PROMPT__", negative).replace("__SEED__", str(seed)).replace("__REFERENCE_IMAGE__", reference_image or value)
+        if width is not None:
+            out = out.replace("__WIDTH__", str(width))
+        if height is not None:
+            out = out.replace("__HEIGHT__", str(height))
+        return out
     return value
 
 
@@ -29,8 +46,17 @@ def _comic_story(prompt: str, caption: str = "") -> str:
     return f"{text}\n{{vertical, {clean}}}" if text else f"{{vertical, {clean}}}"
 
 
-def prepare_workflow(workflow: dict, prompt: str, negative: str, seed: int, caption: str = "", reference_image: str | None = None) -> dict:
-    result = _replace(copy.deepcopy(workflow), prompt, negative, seed, reference_image)
+def prepare_workflow(
+    workflow: dict,
+    prompt: str,
+    negative: str,
+    seed: int,
+    caption: str = "",
+    reference_image: str | None = None,
+    width: int | None = None,
+    height: int | None = None,
+) -> dict:
+    result = _replace(copy.deepcopy(workflow), prompt, negative, seed, reference_image, width, height)
     # Support both explicit placeholders and the custom Generate Comic node found in the supplied workflow.
     for node in result.values():
         if not isinstance(node, dict) or not isinstance(node.get("inputs"), dict):
@@ -59,7 +85,16 @@ def validate_workflow(workflow: dict) -> list[str]:
     return errors
 
 
-async def generate_image(workflow: dict, prompt: str, negative: str, seed: int, caption: str = "", reference_bytes: bytes | None = None) -> bytes:
+async def generate_image(
+    workflow: dict,
+    prompt: str,
+    negative: str,
+    seed: int,
+    caption: str = "",
+    reference_bytes: bytes | None = None,
+    width: int | None = None,
+    height: int | None = None,
+) -> bytes:
     async with httpx.AsyncClient(timeout=30) as client:
         reference_name = None
         if reference_bytes is not None and "__REFERENCE_IMAGE__" in json.dumps(workflow):
@@ -68,7 +103,7 @@ async def generate_image(workflow: dict, prompt: str, negative: str, seed: int, 
             reference_name = upload.json().get("name")
             if not reference_name:
                 raise RuntimeError("ComfyUI did not return uploaded reference filename")
-        prepared = prepare_workflow(workflow, prompt, negative, seed, caption, reference_name)
+        prepared = prepare_workflow(workflow, prompt, negative, seed, caption, reference_name, width=width, height=height)
         response = await client.post(f"{COMFYUI_BASE_URL}/prompt", json={"prompt": prepared})
         response.raise_for_status()
         prompt_id = response.json().get("prompt_id")

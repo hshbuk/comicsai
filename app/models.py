@@ -33,6 +33,7 @@ class ReferenceAsset(BaseModel):
     name: str
     description: str
     prompt: str
+    canonical_prompt: str = ""
     image: str | None = None
     project_id: str | None = None
     created_at: str | None = None
@@ -65,6 +66,7 @@ class BookPlan(BaseModel):
 class GenerateRequest(PlanRequest):
     workflow: str = "single_panel_sdxl_api.json"
     seed: int | None = None
+    layout_id: str = "auto"
     plan: BookPlan | None = None
 
 
