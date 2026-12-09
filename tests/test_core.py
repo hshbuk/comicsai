@@ -24,3 +24,33 @@ def test_custom_comic_node_receives_story_and_seed():
 
 def test_comic_story_uses_required_panel_syntax():
     assert _comic_story("hero in a castle").startswith("{vertical, hero in a castle}")
+
+
+def test_proofread_hebrew_panels_loops_until_clean(monkeypatch):
+    import asyncio
+    from app import llm_client
+
+    calls = 0
+
+    async def fake_ask(messages, timeout=600, temperature=0.15, max_tokens=None):
+        nonlocal calls
+        calls += 1
+        if calls == 1:
+            return {
+                "clean": False,
+                "panels": [
+                    {"number": 1, "description": "נועם מביט בשעומה", "narration": "הגשם יורד", "dialogue": ["מה זה?"]}
+                ],
+            }
+        return {
+            "clean": True,
+            "panels": [
+                {"number": 1, "description": "נועם מביט בשעון", "narration": "הגשם יורד", "dialogue": ["מה זה?"]}
+            ],
+        }
+
+    monkeypatch.setattr(llm_client, "_ask", fake_ask)
+    panels = [Panel(id="p1-f1", number=1, description="נועם נכספת ומגחן", prompt="boy looking at watch", dialogue=["מה זה?"], narration="הגשם יורד")]
+    result = asyncio.run(llm_client._proofread_hebrew_panels(panels, max_passes=3))
+    assert calls == 2
+    assert result[0].description == "נועם מביט בשעון"

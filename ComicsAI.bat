@@ -50,8 +50,8 @@ echo.
 echo   [1] Start App (Local + Home Wi-Fi for Tachiyomi) + Browser
 echo   [2] Start App (This PC Only - 127.0.0.1) + Browser
 echo   [3] Stop Local App
-echo   [4] Configure LLM & ComfyUI Endpoints (Local / Remote)
-echo   [5] Test Connections (LLM & ComfyUI)
+echo   [4] Configure LLM ^& ComfyUI Endpoints (Local / Remote)
+echo   [5] Test Connections (LLM ^& ComfyUI)
 echo   [6] Open Local UI in Browser (http://127.0.0.1:%PORT%)
 echo   [7] Refresh Status
 echo   [0] Exit

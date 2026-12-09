@@ -15,17 +15,25 @@ from .text_overlay import compose_panel
 JOBS: dict[str, dict] = {}
 
 STYLE_PRESETS = {
-    "japanese_manga": "Japanese manga sequential art, crisp black ink contours, clear panel-readable silhouettes, controlled screentone shading, expressive faces only when the story requires it, purposeful speed lines only during motion, grounded anatomy and readable staging",
-    "american_comics": "American comic-book sequential art, confident ink contours, bold readable silhouettes, cinematic but controlled lighting, selective halftone texture, grounded anatomy, clear action choreography and professional comic storytelling",
-    "realistic_comic": "realistic graphic-comic sequential art, natural human anatomy, believable materials and environments, crisp focused edges, cinematic lighting with clear value separation, restrained ink and paint texture, readable comic storytelling",
+    "japanese_manga": "Japanese manga sequential art, expressive faces when needed, purposeful speed lines only during motion, grounded anatomy and readable staging",
+    "american_comics": "American comic-book sequential art, bold readable silhouettes, cinematic controlled lighting, grounded anatomy, clear action choreography",
+    "realistic_comic": "realistic graphic-comic sequential art, natural human anatomy, believable materials and environments, crisp focused edges, cinematic lighting",
 }
 
 
 def _color_direction(color_mode: str) -> str:
     return (
-        "full color comic palette, intentional color scripting, clean color separation, no muddy blur"
+        "full-color vibrant illustration, rich consistent color palette, clean cel-shaded coloring"
         if color_mode == "color"
-        else "strict black and white comic art, pure black ink with white areas and controlled gray screentones, no color"
+        else "strictly black and white monochrome ink art, pure black ink on white with gray screentone shading"
+    )
+
+
+def _color_negative(color_mode: str) -> str:
+    return (
+        "black and white, monochrome, grayscale, sepia, desaturated, uncolored, screentone, colorless"
+        if color_mode == "color"
+        else "color, colorful, vibrant colors, painted colors, tinted, full color, rainbow"
     )
 
 
@@ -111,7 +119,14 @@ def _canonical_context(plan, panel=None) -> str:
 
 
 def _is_moss5b_workflow(workflow: dict) -> bool:
-    return any(isinstance(node, dict) and node.get("class_type") == "MOSSImageUNETLoader" for node in workflow.values())
+    for node in workflow.values():
+        if not isinstance(node, dict):
+            continue
+        if node.get("class_type") == "MOSSImageUNETLoader":
+            return True
+        if node.get("class_type") == "CLIPLoader" and node.get("inputs", {}).get("type") == "moss_image":
+            return True
+    return False
 
 
 def _reference_bytes(plan, panel=None) -> bytes | None:
@@ -246,12 +261,12 @@ async def _run_job(job_id: str, request: GenerateRequest, plan, project_id: str)
                     clean_action = re.sub(r"[\u0590-\u05ff]+", "", view).strip(" ,;")
                     canon_visuals = _canonical_context(plan, panel)
                     prompt = (
+                        f"{_color_direction(request.color_mode)}, {_safe_visual_style(request.style)}, "
                         f"{clean_action}, {canon_visuals}, "
-                        f"{_safe_visual_style(request.style)}, {_color_direction(request.color_mode)}, "
                         "single comic panel, dynamic sequential storytelling, no text, no speech bubbles"
                     )
                     portrait_negative = "" if panel.critical else ", portrait, headshot, bust shot, passport photo, centered face"
-                    negative = f"{panel.negative_prompt}, text, letters, glyphs, fake writing, words, captions, labels, logos, watermark, gibberish, speech bubbles, dialogue balloons, comic page, multi-panel, collage, grid, panel borders, white margins, layout, split face, duplicated face, double face, side-by-side face, triptych, multiple views, composite image, chibi, toy-like, plastic, 3d render, flat vector, childish cartoon, painterly blur, out of focus, abstract art, unrelated portrait{portrait_negative}"
+                    negative = f"{panel.negative_prompt}, {_color_negative(request.color_mode)}, text, letters, glyphs, fake writing, words, captions, labels, logos, watermark, gibberish, speech bubbles, dialogue balloons, comic page, multi-panel, collage, grid, panel borders, white margins, layout, split face, duplicated face, double face, side-by-side face, triptych, multiple views, composite image, chibi, toy-like, plastic, 3d render, flat vector, childish cartoon, painterly blur, out of focus, abstract art, unrelated portrait{portrait_negative}"
                     try:
                         content = await generate_image(workflow, prompt, negative, seed, reference_bytes=_reference_bytes(plan, panel))
                     except RuntimeError as exc:
@@ -484,12 +499,12 @@ async def regenerate_single_panel(req: RegeneratePanelRequest) -> dict:
     style = req_data.get("style", "comic book illustration")
 
     prompt = (
+        f"{_color_direction(color_mode)}, {_safe_visual_style(style)}, "
         f"{clean_action}, {canon_visuals}, "
-        f"{_safe_visual_style(style)}, {_color_direction(color_mode)}, "
         "single comic panel, dynamic sequential storytelling, no text, no speech bubbles"
     )
     portrait_negative = "" if target_panel.get("critical") else ", portrait, headshot, bust shot, passport photo, centered face"
-    neg = f"{target_panel.get('negative_prompt', '')}, text, letters, glyphs, fake writing, words, captions, labels, logos, watermark, gibberish, speech bubbles, dialogue balloons, comic page, multi-panel, collage, grid, panel borders, white margins, layout, split face, duplicated face, double face, side-by-side face, triptych, multiple views, composite image, chibi, toy-like, plastic, 3d render, flat vector, childish cartoon, painterly blur, out of focus, abstract art, unrelated portrait{portrait_negative}"
+    neg = f"{target_panel.get('negative_prompt', '')}, {_color_negative(color_mode)}, text, letters, glyphs, fake writing, words, captions, labels, logos, watermark, gibberish, speech bubbles, dialogue balloons, comic page, multi-panel, collage, grid, panel borders, white margins, layout, split face, duplicated face, double face, side-by-side face, triptych, multiple views, composite image, chibi, toy-like, plastic, 3d render, flat vector, childish cartoon, painterly blur, out of focus, abstract art, unrelated portrait{portrait_negative}"
 
     seed = req.seed if req.seed is not None else (int(datetime.now().timestamp() * 1000) % 10000000)
     ref_bytes = _reference_bytes(dummy_plan, DummyPanel())

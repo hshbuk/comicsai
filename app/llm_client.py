@@ -49,21 +49,37 @@ def _normalize_asset(asset: ReferenceAsset) -> ReferenceAsset:
     return asset
 
 
-async def _ask(messages: list[dict], timeout: float = 180, temperature: float = 0.65) -> dict:
+async def _ask(
+    messages: list[dict],
+    timeout: float = 600,
+    temperature: float = 0.65,
+    max_tokens: int | None = None,
+) -> dict:
     payload = {
         "model": LLM_MODEL,
         "temperature": temperature,
         "response_format": {"type": "json_object"},
         "messages": messages,
     }
-    async with httpx.AsyncClient(timeout=timeout) as client:
-        response = await client.post(
-            f"{LLM_BASE_URL}/chat/completions",
-            headers={"Authorization": f"Bearer {LLM_API_KEY}"},
-            json=payload,
-        )
-        response.raise_for_status()
-        return _extract_json(response.json()["choices"][0]["message"]["content"])
+    if max_tokens is not None:
+        payload["max_tokens"] = max_tokens
+    last_err: Exception | None = None
+    for attempt in range(2):
+        try:
+            async with httpx.AsyncClient(timeout=timeout) as client:
+                response = await client.post(
+                    f"{LLM_BASE_URL}/chat/completions",
+                    headers={"Authorization": f"Bearer {LLM_API_KEY}"},
+                    json=payload,
+                )
+                response.raise_for_status()
+                return _extract_json(response.json()["choices"][0]["message"]["content"])
+        except (ValueError, json.JSONDecodeError) as exc:
+            last_err = exc
+            if attempt == 0:
+                continue
+            raise
+    raise last_err or RuntimeError("LLM request failed")
 
 
 def _split_ranges(start: int, end: int, parts: int) -> list[tuple[int, int]]:
@@ -114,7 +130,7 @@ All text in `goal` MUST be in {lang}."""
             f"Subdivide into these exact {len(sub_ranges)} parts:\n{ranges_desc}"
         )
 
-        data = await _ask([{"role": "system", "content": system}, {"role": "user", "content": user_msg}], timeout=150)
+        data = await _ask([{"role": "system", "content": system}, {"role": "user", "content": user_msg}], timeout=300)
         raw_arcs = data.get("arcs", [])
 
         all_chapters: list[dict] = []
@@ -141,7 +157,7 @@ Do NOT conclude the whole book unless {end_ch} == {request.pages}. Pace the plot
         f"Write chapters {start_ch} to {end_ch}."
     )
 
-    data = await _ask([{"role": "system", "content": system}, {"role": "user", "content": user_msg}], timeout=150)
+    data = await _ask([{"role": "system", "content": system}, {"role": "user", "content": user_msg}], timeout=300)
     raw_pages = data.get("pages", [])
 
     result: list[dict] = []
@@ -191,31 +207,35 @@ def _fallback_outline(request: PlanRequest) -> tuple[str, str, list[dict], list[
 async def _create_outline(request: PlanRequest) -> tuple[str, str, list[dict], list[ReferenceAsset]]:
     lang = _language_name(request)
     bible_system = f"""You are a comic showrunner. Return JSON only:
-{{"title": "book title in {lang}", "global_arc": "high-level summary in {lang} spanning from the opening premise all the way to the user's requested ending", "assets": [{{"id": "char-1", "kind": "character|location", "name": "name in {lang}", "description": "role in {lang}", "prompt": "detailed ENGLISH visual description (appearance, outfit, colors, architecture)"}}]}}
-Extract all key characters and locations from the brief."""
+{{"title": "short book title in {lang}", "global_arc": "concise 2-3 sentence summary in {lang} from opening to ending", "assets": [{{"id": "char-1", "kind": "character|location", "name": "short name in {lang}", "description": "1-sentence role in {lang}", "prompt": "concise 25-40 word ENGLISH visual description (appearance, outfit, colors, landmarks)"}}]}}
+Extract up to 4 most important characters and locations from the brief. Keep all fields concise."""
 
     try:
         bible = await _ask([
             {"role": "system", "content": bible_system},
             {"role": "user", "content": f"Story Brief & Ending: {request.brief}\nTotal Chapters: {request.pages}\nStyle: {request.style}\nLanguage: {lang}"},
-        ], timeout=120)
+        ], timeout=600, max_tokens=1200)
+    except Exception as exc:
+        print(f"[llm_client] _create_outline bible failed, using fallback: {exc}")
+        return _fallback_outline(request)
 
-        title = str(bible.get("title") or ("קומיקס חדש" if request.language == "he" else "New Comic"))
-        global_arc = str(bible.get("global_arc") or request.brief)
+    title = str(bible.get("title") or ("קומיקס חדש" if request.language == "he" else "New Comic"))
+    global_arc = str(bible.get("global_arc") or request.brief)
 
-        assets = []
-        for idx, raw_asset in enumerate(bible.get("assets", []), start=1):
-            kind = "location" if str(raw_asset.get("kind")).lower() == "location" else "character"
-            assets.append(_normalize_asset(ReferenceAsset(
-                id=str(raw_asset.get("id") or f"{kind}-{idx}"),
-                kind=kind,
-                name=str(raw_asset.get("name") or f"Asset {idx}"),
-                description=str(raw_asset.get("description") or ""),
-                prompt=str(raw_asset.get("prompt") or raw_asset.get("description") or ""),
-            )))
-        if not assets:
-            _, _, _, assets = _fallback_outline(request)
+    assets = []
+    for idx, raw_asset in enumerate(bible.get("assets", [])[:6], start=1):
+        kind = "location" if str(raw_asset.get("kind")).lower() == "location" else "character"
+        assets.append(_normalize_asset(ReferenceAsset(
+            id=str(raw_asset.get("id") or f"{kind}-{idx}"),
+            kind=kind,
+            name=str(raw_asset.get("name") or f"Asset {idx}"),
+            description=str(raw_asset.get("description") or ""),
+            prompt=str(raw_asset.get("prompt") or raw_asset.get("description") or ""),
+        )))
+    if not assets:
+        _, _, _, assets = _fallback_outline(request)
 
+    try:
         pages = await _expand_range_recursive(
             request=request,
             start_ch=1,
@@ -223,9 +243,10 @@ Extract all key characters and locations from the brief."""
             arc_goal=global_arc,
             prev_arc_ending="",
         )
-        return title, request.style, pages, assets
-    except Exception:
-        return _fallback_outline(request)
+    except Exception as exc:
+        print(f"[llm_client] _expand_range_recursive failed, using fallback pages: {exc}")
+        _, _, pages, _ = _fallback_outline(request)
+    return title, request.style, pages, assets
 
 
 async def _create_single_page(
@@ -247,7 +268,7 @@ Rules:
 2. Panel 1 must connect smoothly from what happened in the previous chapter; the final panel must lead naturally toward the next chapter.
 3. Every panel MUST show a DIFFERENT concrete action (no static portraits).
 4. `prompt` MUST be in ENGLISH ONLY (no Hebrew), putting the main subject and action in the first 25 words, and explicitly restating consistent outfit, hair, props, and location lighting in every panel.
-5. `description`, `dialogue`, and `narration` MUST be in {lang} only."""
+5. `description`, `dialogue`, and `narration` MUST be in natural, grammatically correct {lang} with zero spelling mistakes or invented words."""
 
     user_msg = (
         f"Overall Story & Ultimate Ending: {request.brief}\n"
@@ -270,7 +291,7 @@ Rules:
     try:
         data = await _ask(
             [{"role": "system", "content": system}, {"role": "user", "content": user_msg}],
-            timeout=150,
+            timeout=300,
             temperature=0.72,
         )
         raw_panels = data.get("panels", [])
@@ -329,13 +350,121 @@ Rules:
         return ComicPage(number=outline["number"], title=outline["title"], summary=outline["summary"], panels=panels)
 
 
+async def _proofread_hebrew_panels(panels: list[Panel], max_passes: int = 3) -> list[Panel]:
+    """Iteratively fix spelling, grammar, and invented words in Hebrew panels until clean."""
+    if not panels:
+        return panels
+    he_req = PlanRequest(brief="x", language="he")
+    system = (
+        "אתה עורך לשוני קפדני בעברית. בדוק כל שדה (תיאור, קריינות, דיאלוג) מילה במילה. "
+        "תקן שגיאות כתיב, אותיות חסרות או מיותרות, מילים משובשות או מומצאות, ואי-התאמה במין/מספר, "
+        "כך שהעברית תהיה טבעית, תקינה וברורה לחלוטין בלי לשנות את העלילה. "
+        'הגדר "clean": true רק אם לא נמצאו שום שגיאות וכל הטקסט תקין לגמרי. '
+        'החזר JSON תקין במבנה: {"clean": bool, "panels": [{"number": int, "description": str, "narration": str, "dialogue": [str]}]}'
+    )
+    for _ in range(max_passes):
+        items = [
+            {
+                "number": p.number,
+                "description": p.description,
+                "narration": p.narration,
+                "dialogue": p.dialogue,
+            }
+            for p in panels
+        ]
+        try:
+            res = await _ask(
+                [{"role": "system", "content": system}, {"role": "user", "content": json.dumps({"panels": items}, ensure_ascii=False)}],
+                timeout=600,
+                temperature=0.15,
+                max_tokens=1400,
+            )
+            fixed_map = {int(x["number"]): x for x in res.get("panels", []) if isinstance(x, dict) and "number" in x}
+            changed = False
+            for p in panels:
+                fixed = fixed_map.get(p.number)
+                if not fixed:
+                    continue
+                desc = str(fixed.get("description") or "").strip()
+                if desc and _matches_language(desc, he_req) and desc != p.description:
+                    p.description = desc
+                    changed = True
+                narr = str(fixed.get("narration") or "").strip()
+                if narr and _matches_language(narr, he_req) and narr != p.narration:
+                    p.narration = narr
+                    changed = True
+                dlg = fixed.get("dialogue")
+                if isinstance(dlg, list) and dlg:
+                    line = str(dlg[0]).strip()
+                    if line and _matches_language(line, he_req) and [line] != p.dialogue:
+                        p.dialogue = [line]
+                        changed = True
+            if res.get("clean") is True or not changed:
+                break
+        except Exception as exc:
+            print(f"[llm_client] _proofread_hebrew_panels pass failed: {exc}")
+            break
+    return panels
+
+
+async def _proofread_hebrew_metadata(title: str, assets: list[ReferenceAsset], max_passes: int = 2) -> tuple[str, list[ReferenceAsset]]:
+    """Iteratively proofread Hebrew book title and asset names/descriptions."""
+    he_req = PlanRequest(brief="x", language="he")
+    system = (
+        "אתה עורך לשוני קפדני בעברית. תקן שגיאות כתיב, מילים משובשות או מומצאות ואי-התאמה במין/מספר "
+        "בכותרת הספר ובשמות/תיאורי הדמויות והמיקומים, בלי לשנות את המשמעות. "
+        'הגדר "clean": true רק אם הכל תקין לגמרי. '
+        'החזר JSON תקין במבנה: {"clean": bool, "title": str, "assets": [{"id": str, "name": str, "description": str}]}'
+    )
+    for _ in range(max_passes):
+        payload = {
+            "title": title,
+            "assets": [{"id": a.id, "name": a.name, "description": a.description} for a in assets],
+        }
+        try:
+            res = await _ask(
+                [{"role": "system", "content": system}, {"role": "user", "content": json.dumps(payload, ensure_ascii=False)}],
+                timeout=600,
+                temperature=0.15,
+                max_tokens=900,
+            )
+            changed = False
+            new_title = str(res.get("title") or "").strip()
+            if new_title and _matches_language(new_title, he_req) and new_title != title:
+                title = new_title
+                changed = True
+            asset_map = {str(x["id"]): x for x in res.get("assets", []) if isinstance(x, dict) and "id" in x}
+            for a in assets:
+                fixed = asset_map.get(a.id)
+                if not fixed:
+                    continue
+                new_name = str(fixed.get("name") or "").strip()
+                if new_name and _matches_language(new_name, he_req) and new_name != a.name:
+                    a.name = new_name
+                    changed = True
+                new_desc = str(fixed.get("description") or "").strip()
+                if new_desc and _matches_language(new_desc, he_req) and new_desc != a.description:
+                    a.description = new_desc
+                    changed = True
+            if res.get("clean") is True or not changed:
+                break
+        except Exception as exc:
+            print(f"[llm_client] _proofread_hebrew_metadata pass failed: {exc}")
+            break
+    return title, assets
+
+
 async def create_plan(request: PlanRequest) -> BookPlan:
     title, style, outlines, assets = await _create_outline(request)
+    if request.language == "he":
+        title, assets = await _proofread_hebrew_metadata(title, assets)
     pages: list[ComicPage] = []
     for idx, outline in enumerate(outlines):
         prev_summary = f"{pages[-1].title}: {pages[-1].summary}" if pages else ""
         next_summary = f"{outlines[idx + 1]['title']}: {outlines[idx + 1]['summary']}" if idx + 1 < len(outlines) else ""
         page = await _create_single_page(request, outline, assets, prev_summary, next_summary)
+        if request.language == "he":
+            page.panels = await _proofread_hebrew_panels(page.panels)
         pages.append(page)
     return BookPlan(
         title=title,

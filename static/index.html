@@ -165,8 +165,8 @@ async function loadWorkflows(){
   const r=await fetch('/api/workflows');
   const d=await r.json();
   $('workflow').innerHTML=d.workflows.map(x=>`<option value="${x}">${x}</option>`).join('');
-  if(d.workflows.includes('h3_single_panel_api.json')){
-    $('workflow').value='h3_single_panel_api.json';
+  if(d.workflows.includes('z_image_turbo_api.json')){
+    $('workflow').value='z_image_turbo_api.json';
   } else if(d.workflows.includes('single_panel_sdxl_ipadapter_api.json')){
     $('workflow').value='single_panel_sdxl_ipadapter_api.json';
   }
